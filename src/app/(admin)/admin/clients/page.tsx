@@ -93,8 +93,8 @@ export default function ClientsPage() {
 
   const filteredClients = currentClients.filter(client => {
     const searchTerm = search.toLowerCase();
-    const matchesSearch = 
-      (isB2CClient(client) 
+    const matchesSearch =
+      (isB2CClient(client)
         ? `${client.prenom} ${client.nom}`.toLowerCase()
         : client.entreprise.toLowerCase()
       ).includes(searchTerm) ||
@@ -105,6 +105,19 @@ export default function ClientsPage() {
 
     return matchesSearch && matchesStatus && matchesValue;
   });
+
+  const handleDeleteClient = async (client: Client) => {
+    const name = isB2CClient(client) ? `${client.prenom} ${client.nom}`.trim() : client.entreprise;
+    if (!confirm(`Voulez-vous vraiment supprimer le client "${name}" ?`)) return;
+    try {
+      setError(null);
+      await apiService.deleteClient(client.id);
+      setAllClients(prev => prev.filter(c => c.id !== client.id));
+      setRawClients(prev => prev.filter(c => c.id !== client.id));
+    } catch (err: any) {
+      setError(err?.message || 'Impossible de supprimer ce client (il possède peut-être des commandes ou documents).');
+    }
+  };
 
   const getStatusVariant = (statut: string) => {
     switch (statut) {
@@ -159,30 +172,30 @@ export default function ClientsPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <StatCard 
-          title="Total Clients" 
-          value={totalClients.toString()} 
-          icon="👥" 
+        <StatCard
+          title="Total Clients"
+          value={totalClients.toString()}
+          icon="👥"
           description="B2B et B2C combinés"
         />
-        <StatCard 
-          title="Clients Actifs" 
-          value={activeClients.toString()} 
-          icon="✅" 
+        <StatCard
+          title="Clients Actifs"
+          value={activeClients.toString()}
+          icon="✅"
           description="Avec commandes récentes"
           variant="success"
         />
-        <StatCard 
-          title="Devis en Cours" 
-          value={pendingDevis.toString()} 
-          icon="📋" 
+        <StatCard
+          title="Devis en Cours"
+          value={pendingDevis.toString()}
+          icon="📋"
           description="En attente de traitement"
           variant="warning"
         />
-        <StatCard 
-          title="Nouveaux Ce Mois" 
-          value={newThisMonth.toString()} 
-          icon="🆕" 
+        <StatCard
+          title="Nouveaux Ce Mois"
+          value={newThisMonth.toString()}
+          icon="🆕"
           description="Clients récemment ajoutés"
           variant="info"
         />
@@ -248,7 +261,7 @@ export default function ClientsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-            <select 
+            <select
               className="border border-stone-300 rounded-lg px-4 py-2.5 text-sm focus:border-stone-500 focus:outline-none"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
@@ -259,7 +272,7 @@ export default function ClientsPage() {
               <option value="Inactif">Inactif</option>
               <option value="VIP">VIP</option>
             </select>
-            <select 
+            <select
               className="border border-stone-300 rounded-lg px-4 py-2.5 text-sm focus:border-stone-500 focus:outline-none"
               value={valueFilter}
               onChange={(e) => setValueFilter(e.target.value)}
@@ -270,7 +283,7 @@ export default function ClientsPage() {
               <option value="Silver">Silver</option>
               <option value="Bronze">Bronze</option>
             </select>
-            <select 
+            <select
               className="border border-stone-300 rounded-lg px-4 py-2.5 text-sm focus:border-stone-500 focus:outline-none"
               defaultValue="all"
             >
@@ -288,7 +301,7 @@ export default function ClientsPage() {
         <div className="p-6">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-lg font-semibold text-stone-800">
-              {activeTab === 'b2c' ? 'Clients Particuliers' : 'Clients Professionnels'} 
+              {activeTab === 'b2c' ? 'Clients Particuliers' : 'Clients Professionnels'}
               ({filteredClients.length})
             </h2>
             <div className="text-sm text-stone-600">
@@ -327,7 +340,7 @@ export default function ClientsPage() {
                   <TableCell>
                     <div>
                       <p className="font-medium text-stone-800">
-                        {isB2CClient(client) 
+                        {isB2CClient(client)
                           ? `${client.prenom} ${client.nom}`
                           : client.entreprise
                         }
@@ -405,23 +418,29 @@ export default function ClientsPage() {
                   {/* Actions */}
                   <TableCell>
                     <div className="flex space-x-2">
-                      <Link 
+                      <Link
                         href={`/admin/clients/${client.id}`}
                         className="text-amber-600 hover:text-amber-700 text-sm font-medium"
                       >
                         Voir
                       </Link>
-                      <button 
+                      <button
                         className="text-blue-600 hover:text-blue-700 text-sm font-medium"
                         onClick={() => console.log('Contact', client.id)}
                       >
                         Contacter
                       </button>
-                      <button 
+                      <button
                         className="text-green-600 hover:text-green-700 text-sm font-medium"
                         onClick={() => console.log('Create quote', client.id)}
                       >
                         Devis
+                      </button>
+                      <button
+                        className="text-red-600 hover:text-red-700 text-sm font-medium"
+                        onClick={() => handleDeleteClient(client)}
+                      >
+                        Supprimer
                       </button>
                     </div>
                   </TableCell>
@@ -435,7 +454,7 @@ export default function ClientsPage() {
               <div className="text-stone-400 text-lg">Aucun client trouvé</div>
               <p className="text-stone-500 mt-2">
                 {search || statusFilter !== 'all' || valueFilter !== 'all'
-                  ? 'Ajustez vos filtres pour voir plus de résultats' 
+                  ? 'Ajustez vos filtres pour voir plus de résultats'
                   : `Commencez par ajouter votre premier client ${activeTab === 'b2c' ? 'particulier' : 'professionnel'}`
                 }
               </p>
@@ -455,16 +474,16 @@ export default function ClientsPage() {
 }
 
 // Supporting Components (StatCard, QuickActionCard, TabButton remain the same)
-function StatCard({ 
-  title, 
-  value, 
-  icon, 
+function StatCard({
+  title,
+  value,
+  icon,
   description,
-  variant = 'default' 
-}: { 
-  title: string; 
-  value: string; 
-  icon: string; 
+  variant = 'default'
+}: {
+  title: string;
+  value: string;
+  icon: string;
   description: string;
   variant?: 'default' | 'success' | 'warning' | 'info';
 }) {
@@ -519,30 +538,28 @@ function QuickActionCard({
   );
 }
 
-function TabButton({ 
-  active, 
-  onClick, 
-  count, 
-  children 
-}: { 
-  active: boolean; 
-  onClick: () => void; 
+function TabButton({
+  active,
+  onClick,
+  count,
+  children
+}: {
+  active: boolean;
+  onClick: () => void;
   count: number;
   children: React.ReactNode;
 }) {
   return (
     <button
       onClick={onClick}
-      className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all duration-200 ${
-        active 
-          ? 'bg-amber-500 text-white shadow-md' 
-          : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
-      }`}
+      className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all duration-200 ${active
+        ? 'bg-amber-500 text-white shadow-md'
+        : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+        }`}
     >
       <span>{children}</span>
-      <span className={`px-2 py-1 text-xs rounded-full ${
-        active ? 'bg-amber-600' : 'bg-stone-300'
-      }`}>
+      <span className={`px-2 py-1 text-xs rounded-full ${active ? 'bg-amber-600' : 'bg-stone-300'
+        }`}>
         {count}
       </span>
     </button>

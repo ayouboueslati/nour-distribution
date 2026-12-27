@@ -75,6 +75,18 @@ export default function ClientDetailPage() {
 
     const isB2B = (c: Client): c is B2BClient => c.type === 'b2b';
 
+    const handleDelete = async () => {
+        if (!client) return;
+        const name = isB2B(client) ? client.entreprise : `${client.prenom} ${client.nom}`.trim();
+        if (!confirm(`Voulez-vous vraiment supprimer le client "${name}" ?`)) return;
+        try {
+            await apiService.deleteClient(client.id);
+            router.push('/admin/clients');
+        } catch (err: any) {
+            setError(err?.message || 'Impossible de supprimer ce client (il possède peut-être des commandes ou documents).');
+        }
+    };
+
     if (loading) return <div className="p-6">Chargement...</div>;
     if (error || !client) return (
         <div className="p-6">
@@ -116,6 +128,9 @@ export default function ClientDetailPage() {
                             Modifier
                         </Button>
                     </Link>
+                    <Button variant="danger" onClick={handleDelete}>
+                        Supprimer
+                    </Button>
                 </div>
             </div>
 
