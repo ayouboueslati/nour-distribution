@@ -34,7 +34,7 @@ export const Select: React.FC<SelectProps> = ({
     <div className={`space-y-1.5 ${className}`}>
       {label && (
         <label className="block text-sm font-medium text-stone-700">
-          {label}
+          {required ? label.replace(/\s*\*+$/, '') : label}
           {required && <span className="text-red-500 ml-1">*</span>}
         </label>
       )}

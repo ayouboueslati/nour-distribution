@@ -72,7 +72,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         id: item.id,
         product_id: item.product_id,
         name: item.product?.name || 'Produit',
-        category: item.product?.category?.name || 'Catégorie',
+        category: item.product?.category?.name || 'Non catégorisé',
         quantity: item.quantity,
         image: getProductImageUrl(item.product?.main_image),
         in_stock: item.product?.in_stock ?? (item.product?.available_quantity ? item.product.available_quantity > 0 : true),

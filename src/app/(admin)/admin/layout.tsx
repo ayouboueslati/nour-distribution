@@ -4,25 +4,40 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from '../../context/AuthContext';
-import { LogOut, User, Mail, Circle, Settings } from 'lucide-react';
+import {
+  LogOut,
+  User,
+  Settings,
+  LayoutDashboard,
+  Users,
+  ClipboardList,
+  FileText,
+  Receipt,
+  CreditCard,
+  UserCheck,
+  Package,
+  Factory,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react';
 import { GlobalPermissionModal } from '../../components/permission/GlobalPermissionModal';
 import { NotificationProvider } from "../../lib/notifications";
 import NotificationCenter from '../../components/ui/NotificationCenter';
 
 
 const navigation = [
-  { name: 'Tableau de Bord', href: '/admin/dashboard', icon: '📊' },
-  { name: 'Utilisateurs', href: '/admin/users', icon: '👥', adminOnly: true },
-  { name: 'Commandes', href: '/admin/orders', icon: '📋' },
-  { name: 'Devis', href: '/admin/sales/devis', icon: '📄' },
-  { name: 'Factures', href: '/admin/sales/factures', icon: '🧾' },
-  { name: 'Avoirs', href: '/admin/sales/avoirs', icon: '💳' },
-  { name: 'Clients', href: '/admin/clients', icon: '👥' },
-  { name: 'Produits', href: '/admin/products', icon: '📦' },
-  { name: 'Fournisseurs', href: '/admin/suppliers', icon: '🏭' },
-  { name: 'Analytics', href: '/admin/analytics', icon: '📈' },
-  { name: 'Charges', href: '/admin/analytics/charges', icon: '💸' },
-  { name: 'Mon Profil', href: '/admin/profile', icon: '👤' },
+  { name: 'Tableau de Bord', href: '/admin/dashboard', icon: LayoutDashboard },
+  { name: 'Utilisateurs', href: '/admin/users', icon: Users, adminOnly: true },
+  { name: 'Commandes', href: '/admin/orders', icon: ClipboardList },
+  { name: 'Devis', href: '/admin/sales/devis', icon: FileText },
+  { name: 'Factures', href: '/admin/sales/factures', icon: Receipt },
+  { name: 'Avoirs', href: '/admin/sales/avoirs', icon: CreditCard },
+  { name: 'Clients', href: '/admin/clients', icon: UserCheck },
+  { name: 'Produits', href: '/admin/products', icon: Package },
+  { name: 'Fournisseurs', href: '/admin/suppliers', icon: Factory },
+  { name: 'Analytics', href: '/admin/analytics', icon: TrendingUp },
+  { name: 'Charges', href: '/admin/analytics/charges', icon: Wallet },
+  { name: 'Mon Profil', href: '/admin/profile', icon: User },
 ];
 
 // Role badge colors
@@ -167,6 +182,7 @@ export default function AdminLayout({
           <nav className="flex-1 px-3 py-6 space-y-1 overflow-y-auto">
             {navigation.map((item) => {
               const isActive = pathname === item.href;
+              const Icon = item.icon;
               return (
                 <Link
                   key={item.name}
@@ -177,9 +193,7 @@ export default function AdminLayout({
                     }`}
                   onClick={() => setSidebarOpen(false)}
                 >
-                  <span className={`mr-3 text-lg transition-transform duration-200 ${isActive ? 'transform scale-110' : 'group-hover:scale-110'}`}>
-                    {item.icon}
-                  </span>
+                  <Icon className={`w-5 h-5 mr-3 transition-transform duration-200 ${isActive ? 'transform scale-110' : 'group-hover:scale-110'}`} />
                   <span className="font-medium">{item.name}</span>
                   {isActive && (
                     <div className="ml-auto w-2 h-2 bg-white rounded-full"></div>

@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, ReactNode } from 'react';
 import Link from 'next/link';
+import { FileText, Clock, CheckCircle, Receipt, RefreshCw } from 'lucide-react';
 import { Card } from '../../../../components/ui/Card';
 import { Button } from '../../../../components/ui/Button';
 import { Input } from '../../../../components/ui/Input';
@@ -172,10 +173,10 @@ export default function DevisPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <StatCard title="Total Devis" value={stats.total.toString()} icon="📊" />
-        <StatCard title="En attente" value={stats.pending.toString()} icon="⏳" variant="warning" />
-        <StatCard title="Acceptés" value={stats.accepted.toString()} icon="✅" variant="success" />
-        <StatCard title="Transformés" value={stats.converted.toString()} icon="🧾" variant="info" />
+        <StatCard title="Total Devis" value={stats.total.toString()} icon={<FileText className="w-6 h-6 text-stone-600" />} />
+        <StatCard title="En attente" value={stats.pending.toString()} icon={<Clock className="w-6 h-6 text-amber-600" />} variant="warning" />
+        <StatCard title="Acceptés" value={stats.accepted.toString()} icon={<CheckCircle className="w-6 h-6 text-green-600" />} variant="success" />
+        <StatCard title="Transformés" value={stats.converted.toString()} icon={<Receipt className="w-6 h-6 text-blue-600" />} variant="info" />
       </div>
 
       {/* Filters */}
@@ -201,9 +202,10 @@ export default function DevisPage() {
             />
             <button
               onClick={loadDevis}
-              className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors"
+              className="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors inline-flex items-center justify-center gap-2"
             >
-              🔄 Actualiser
+              <RefreshCw className="w-4 h-4" />
+              Actualiser
             </button>
           </div>
         </div>
@@ -303,7 +305,7 @@ function StatCard({
 }: {
   title: string;
   value: string;
-  icon: string;
+  icon: ReactNode;
   variant?: 'default' | 'success' | 'warning' | 'info';
 }) {
   const variantStyles = {
