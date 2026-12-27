@@ -1355,7 +1355,7 @@ class ApiService {
       });
     }
     const query = queryParams.toString();
-    return this.request(`/clients?${query}`);
+    return this.request(query ? `/clients/?${query}` : '/clients/');
   }
 
   async getClient(clientId: string) {

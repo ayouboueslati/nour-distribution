@@ -1,84 +1,53 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Card, Button, Input, Badge, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../../components/ui';
+import { apiService } from '../../../lib/api';
 
 // Import the types - fix the path
 import type { B2CClient, B2BClient, Client } from '../../../../types/client';
 
-// Mock data
-const b2cClients: B2CClient[] = [
-  {
-    id: 'CLI-B2C-001',
-    type: 'b2c',
-    nom: 'Dupont',
-    prenom: 'Marie',
-    email: 'marie.dupont@email.com',
-    telephone: '+33 6 12 34 56 78',
-    adresse: '15 Rue de la Paix, Paris 75002',
-    statut: 'Actif',
-    valeur: 'Bronze',
-    totalCommandes: 3,
-    totalDepense: '450€',
-    dernierAchat: '2025-01-10',
-    devisEnCours: 1
-  },
-  {
-    id: 'CLI-B2C-002',
-    type: 'b2c',
-    nom: 'Martin',
-    prenom: 'Sophie',
-    email: '',
-    telephone: '+33 6 98 76 54 32',
-    adresse: '22 Avenue des Champs, Lyon 69001',
-    statut: 'Nouveau',
-    valeur: 'Bronze',
-    totalCommandes: 1,
-    totalDepense: '120€',
-    dernierAchat: '2025-01-14',
-    devisEnCours: 0
+// Map backend client response to UI shape
+const mapApiClient = (c: any): Client => {
+  const createdAt = c.created_at ? new Date(c.created_at).toLocaleDateString('fr-FR') : '-';
+  const statut = c.is_active === false ? 'Inactif' : 'Actif';
+  if (c.type === 'b2b') {
+    return {
+      id: c.id,
+      type: 'b2b',
+      entreprise: c.company_name || 'Entreprise',
+      matricule: c.fiscal_id || '-',
+      contact: c.contact_name || '',
+      email: c.email || '',
+      telephone: c.phone || '',
+      adresse: c.address || '',
+      statut,
+      valeur: 'Bronze',
+      typeBusiness: c.fiscal_id ? `MF: ${c.fiscal_id}` : 'Professionnel',
+      totalCommandes: 0,
+      totalDepense: '-',
+      dernierAchat: createdAt,
+      devisEnCours: 0,
+      conditionsPaiement: c.payment_method || '-',
+    };
   }
-];
-
-const b2bClients: B2BClient[] = [
-  {
-    id: 'CLI-B2B-001',
-    type: 'b2b',
-    entreprise: 'Sarah Beauty Salon',
-    matricule: 'FR123456789',
-    contact: 'Sarah Ben',
-    email: 'sarah@beautysalon.com',
-    telephone: '+33 1 23 45 67 89',
-    adresse: '45 Rue du Commerce, Marseille 13001',
-    statut: 'Actif',
-    valeur: 'Gold',
-    typeBusiness: 'Salon de coiffure',
-    totalCommandes: 12,
-    totalDepense: '8,450€',
-    dernierAchat: '2025-01-12',
-    devisEnCours: 2,
-    conditionsPaiement: '30 jours'
-  },
-  {
-    id: 'CLI-B2B-002',
-    type: 'b2b',
-    entreprise: 'Institut Afro Elegance',
-    matricule: 'FR987654321',
-    contact: 'Mohamed Ali',
-    email: 'contact@afroelegance.com',
-    telephone: '+33 4 56 78 90 12',
-    adresse: '78 Boulevard Saint-Germain, Paris 75006',
-    statut: 'Actif',
-    valeur: 'Silver',
-    typeBusiness: 'Institut de beauté',
-    totalCommandes: 8,
-    totalDepense: '3,200€',
-    dernierAchat: '2025-01-08',
-    devisEnCours: 1,
-    conditionsPaiement: '45 jours'
-  }
-];
+  return {
+    id: c.id,
+    type: 'b2c',
+    nom: c.last_name || '',
+    prenom: c.first_name || '',
+    email: c.email || '',
+    telephone: c.phone || '',
+    adresse: c.address || '',
+    statut,
+    valeur: 'Bronze',
+    totalCommandes: 0,
+    totalDepense: '-',
+    dernierAchat: createdAt,
+    devisEnCours: 0,
+  };
+};
 
 // Type guard functions
 const isB2CClient = (client: Client): client is B2CClient => {
@@ -94,7 +63,32 @@ export default function ClientsPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [valueFilter, setValueFilter] = useState('all');
+  const [allClients, setAllClients] = useState<Client[]>([]);
+  const [rawClients, setRawClients] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    const fetchClients = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const res = await apiService.getClients({ limit: 1000 });
+        const list = res.clients || [];
+        setRawClients(list);
+        setAllClients(list.map(mapApiClient));
+      } catch (err: any) {
+        console.error('Error loading clients:', err);
+        setError(err?.message || 'Erreur lors du chargement des clients.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchClients();
+  }, []);
+
+  const b2cClients = allClients.filter(isB2CClient);
+  const b2bClients = allClients.filter(isB2BClient);
   const currentClients = activeTab === 'b2c' ? b2cClients : b2bClients;
 
   const filteredClients = currentClients.filter(client => {
@@ -133,13 +127,23 @@ export default function ClientsPage() {
   };
 
   // Statistics
+  const now = new Date();
   const totalClients = b2cClients.length + b2bClients.length;
   const activeClients = [...b2cClients, ...b2bClients].filter(c => c.statut === 'Actif').length;
   const pendingDevis = [...b2cClients, ...b2bClients].reduce((sum, c) => sum + c.devisEnCours, 0);
-  const newThisMonth = 5; // Mock data
+  const newThisMonth = rawClients.filter(c => {
+    if (!c.created_at) return false;
+    const d = new Date(c.created_at);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).length;
 
   return (
     <div className="p-6 space-y-6">
+      {error && (
+        <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+          {error}
+        </div>
+      )}
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
