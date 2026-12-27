@@ -22,6 +22,7 @@ export default function ProductDetailsPage() {
     const [error, setError] = useState<string | null>(null);
     const [selectedImage, setSelectedImage] = useState<string>('');
     const [quantity, setQuantity] = useState(1);
+    const [quantityInput, setQuantityInput] = useState('1');
     const [isAdding, setIsAdding] = useState(false);
 
     useEffect(() => {
@@ -49,6 +50,11 @@ export default function ProductDetailsPage() {
     const handleAddToCart = () => {
         if (!product) return;
 
+        const parsed = parseInt(quantityInput, 10);
+        const validQty = Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
+        setQuantity(validQty);
+        setQuantityInput(String(validQty));
+
         setIsAdding(true);
         addToCart({
             product_id: product.id,
@@ -57,7 +63,7 @@ export default function ProductDetailsPage() {
             image: product.main_image || '/images/products/placeholder.jpg',
             stock: product.available_quantity,
             sku: product.sku
-        }, quantity);
+        }, validQty);
 
         // Simulate a small delay for feedback
         setTimeout(() => {
@@ -67,9 +73,28 @@ export default function ProductDetailsPage() {
 
     const handleQuantityChange = (delta: number) => {
         const newQty = quantity + delta;
-        if (newQty >= 1 && product && newQty <= product.available_quantity) {
+        if (newQty >= 1) {
             setQuantity(newQty);
+            setQuantityInput(String(newQty));
         }
+    };
+
+    const handleQuantityInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const val = e.target.value;
+        if (val === '' || /^\d+$/.test(val)) {
+            setQuantityInput(val);
+            const parsed = parseInt(val, 10);
+            if (!Number.isNaN(parsed) && parsed >= 1) {
+                setQuantity(parsed);
+            }
+        }
+    };
+
+    const handleQuantityBlur = () => {
+        const parsed = parseInt(quantityInput, 10);
+        const validQty = Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
+        setQuantity(validQty);
+        setQuantityInput(String(validQty));
     };
 
     if (loading) {
@@ -240,10 +265,19 @@ export default function ProductDetailsPage() {
                                         >
                                             -
                                         </button>
-                                        <span className="flex-1 w-12 text-center font-medium text-stone-900">{quantity}</span>
+                                        <input
+                                            type="text"
+                                            inputMode="numeric"
+                                            aria-label="Quantité"
+                                            value={quantityInput}
+                                            onChange={handleQuantityInputChange}
+                                            onBlur={handleQuantityBlur}
+                                            disabled={isOutOfStock}
+                                            className="flex-1 w-14 text-center font-medium text-stone-900 bg-transparent focus:outline-none py-3"
+                                        />
                                         <button
                                             onClick={() => handleQuantityChange(1)}
-                                            disabled={quantity >= product.available_quantity || isOutOfStock}
+                                            disabled={isOutOfStock}
                                             className="px-4 py-3 text-stone-600 hover:text-stone-900 disabled:opacity-30 transition-colors"
                                         >
                                             +

@@ -13,6 +13,28 @@ export default function CartPage() {
   const router = useRouter();
   const { cartItems, updateQuantity, removeFromCart, clearCart, totalItems } = useCart();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [draftQuantities, setDraftQuantities] = useState<Record<string, string>>({});
+
+  const handleCartQtyChange = (itemId: string, value: string) => {
+    if (value === '' || /^\d+$/.test(value)) {
+      setDraftQuantities(prev => ({ ...prev, [itemId]: value }));
+    }
+  };
+
+  const handleCartQtyBlur = (itemId: string, currentQty: number) => {
+    const raw = draftQuantities[itemId];
+    if (raw === undefined) return;
+    const parsed = parseInt(raw, 10);
+    const validQty = Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
+    setDraftQuantities(prev => {
+      const next = { ...prev };
+      delete next[itemId];
+      return next;
+    });
+    if (validQty !== currentQty) {
+      updateQuantity(itemId, validQty);
+    }
+  };
 
   // Calculate totals - Prices are hidden for guests
   // const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -151,9 +173,20 @@ export default function CartPage() {
                                 <Minus className="w-4 h-4" />
                               </button>
 
-                              <span className="w-12 text-center text-stone-900 font-medium">
-                                {item.quantity}
-                              </span>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                aria-label="Quantité"
+                                value={draftQuantities[item.id] ?? String(item.quantity)}
+                                onChange={(e) => handleCartQtyChange(item.id, e.target.value)}
+                                onBlur={() => handleCartQtyBlur(item.id, item.quantity)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    (e.target as HTMLInputElement).blur();
+                                  }
+                                }}
+                                className="w-12 text-center text-stone-900 font-medium bg-transparent focus:outline-none"
+                              />
 
                               <button
                                 onClick={() => updateQuantity(item.id, item.quantity + 1)}
