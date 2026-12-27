@@ -26,8 +26,45 @@ export default function ClientDetailPage() {
     const loadClient = async () => {
         try {
             setLoading(true);
-            const data = await apiService.getClient(clientId);
-            setClient(data);
+            const data: any = await apiService.getClient(clientId);
+            const mapped: Client = data.type === 'b2b'
+                ? {
+                    id: data.id,
+                    type: 'b2b',
+                    entreprise: data.company_name || 'Entreprise',
+                    matricule: data.fiscal_id || '-',
+                    contact: data.contact_name || '',
+                    email: data.email || '',
+                    telephone: data.phone || '',
+                    adresse: data.address || '',
+                    statut: data.is_active === false ? 'Inactif' : 'Actif',
+                    valeur: 'Bronze',
+                    typeBusiness: data.fiscal_id ? `MF: ${data.fiscal_id}` : 'Professionnel',
+                    totalCommandes: 0,
+                    totalDepense: '-',
+                    dernierAchat: data.created_at ? new Date(data.created_at).toLocaleDateString('fr-FR') : '-',
+                    devisEnCours: 0,
+                    conditionsPaiement: data.payment_method || '-',
+                    credit_limit: data.credit_limit,
+                    current_balance: data.current_balance,
+                    is_suspended: data.is_suspended,
+                }
+                : {
+                    id: data.id,
+                    type: 'b2c',
+                    nom: data.last_name || '',
+                    prenom: data.first_name || '',
+                    email: data.email || '',
+                    telephone: data.phone || '',
+                    adresse: data.address || '',
+                    statut: data.is_active === false ? 'Inactif' : 'Actif',
+                    valeur: 'Bronze',
+                    totalCommandes: 0,
+                    totalDepense: '-',
+                    dernierAchat: data.created_at ? new Date(data.created_at).toLocaleDateString('fr-FR') : '-',
+                    devisEnCours: 0,
+                };
+            setClient(mapped);
         } catch (err: any) {
             console.error(err);
             setError("Impossible de charger le client");
@@ -65,7 +102,7 @@ export default function ClientDetailPage() {
                         )}
                     </div>
                     <p className="text-stone-500">
-                        ID: {client.id} • {isB2B(client) ? client.contact : client.email}
+                        {isB2B(client) ? (client.contact || client.email || '-') : (client.email || client.telephone)}
                     </p>
                 </div>
                 <div className="flex gap-2">

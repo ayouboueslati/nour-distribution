@@ -332,7 +332,9 @@ export default function ClientsPage() {
                           : client.entreprise
                         }
                       </p>
-                      <p className="text-sm text-stone-600">{client.id}</p>
+                      <p className="text-sm text-stone-500">
+                        {isB2CClient(client) ? 'Particulier' : client.matricule}
+                      </p>
                     </div>
                   </TableCell>
 
