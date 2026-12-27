@@ -129,15 +129,15 @@ function ProductsPageContent() {
 
             // Apply client-side filters for low stock
             if (lowStockOnly) {
-                filteredProducts = filteredProducts.filter((p: Product) =>
-                    p.available_quantity > 0 && p.available_quantity < 20
+                filteredProducts = filteredProducts.filter((p: any) =>
+                    (p.in_stock ?? p.available_quantity > 0) && Boolean(p.needs_restock)
                 );
             }
 
             // Apply client-side filter for in stock
             if (inStockOnly) {
-                filteredProducts = filteredProducts.filter((p: Product) =>
-                    p.available_quantity > 0
+                filteredProducts = filteredProducts.filter((p: any) =>
+                    p.in_stock ?? (p.available_quantity > 0)
                 );
             }
 
@@ -157,9 +157,9 @@ function ProductsPageContent() {
         router.push(`/products/${productId}`);
     };
 
-    const getStockStatus = (availableQty: number, needsRestock: boolean): string => {
-        if (availableQty === 0) return "Rupture de stock";
-        if (needsRestock || availableQty < 20) return "Stock limité";
+    const getStockStatus = (inStock: boolean, needsRestock: boolean): string => {
+        if (!inStock) return "Rupture de stock";
+        if (needsRestock) return "Stock limité";
         return "En stock";
     };
 
@@ -392,8 +392,7 @@ function ProductsPageContent() {
                                             id={product.id}
                                             name={product.name}
                                             category={product.category?.name || 'Non catégorisé'}
-                                            stock={getStockStatus(product.available_quantity, product.needs_restock)}
-                                            stockQuantity={product.available_quantity}
+                                            stock={getStockStatus((product as any).in_stock ?? (product.available_quantity > 0), product.needs_restock)}
                                             image={getProductImageUrl(product.main_image)}
                                             description={product.short_description || product.description || ''}
                                             onViewDetails={() => handleViewDetails(product.id)}

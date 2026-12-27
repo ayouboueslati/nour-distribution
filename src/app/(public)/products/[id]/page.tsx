@@ -61,7 +61,7 @@ export default function ProductDetailsPage() {
             name: product.name,
             category: product.category?.name || 'Général',
             image: product.main_image || '/images/products/placeholder.jpg',
-            stock: product.available_quantity,
+            in_stock: (product as any).in_stock ?? (product.available_quantity !== 0),
             sku: product.sku
         }, validQty);
 
@@ -129,9 +129,9 @@ export default function ProductDetailsPage() {
         );
     }
 
-    // Determine stock status
-    const isOutOfStock = product.available_quantity === 0;
-    const isLowStock = product.available_quantity > 0 && product.available_quantity < 20;
+    // Determine stock status (without exposing exact stock count to customers)
+    const isOutOfStock = (product as any).in_stock === false || product.available_quantity === 0;
+    const isLowStock = !isOutOfStock && Boolean(product.needs_restock);
 
     return (
         <div className="min-h-screen bg-stone-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -238,7 +238,7 @@ export default function ProductDetailsPage() {
                                         }`}></div>
                                     <span className={`font-medium ${isOutOfStock ? 'text-red-700' : isLowStock ? 'text-amber-700' : 'text-green-700'
                                         }`}>
-                                        {isOutOfStock ? 'Rupture de stock' : isLowStock ? `Stock limité (${product.available_quantity} restants)` : 'En stock'}
+                                        {isOutOfStock ? 'Rupture de stock' : isLowStock ? 'Stock limité' : 'En stock'}
                                     </span>
                                 </div>
 

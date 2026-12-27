@@ -10,7 +10,8 @@ interface ProductForCart {
   name: string;
   category: string;
   image: string;
-  stock: number;
+  in_stock?: boolean;
+  stock?: number;
   sku?: string;
 }
 
@@ -21,7 +22,8 @@ interface CartItem {
   category: string;
   quantity: number;
   image: string;
-  stock: number;
+  in_stock?: boolean;
+  stock?: number;
   sku?: string;
 }
 
@@ -73,7 +75,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         category: item.product?.category?.name || 'Catégorie',
         quantity: item.quantity,
         image: getProductImageUrl(item.product?.main_image),
-        stock: item.product?.available_quantity || 0,
+        in_stock: item.product?.in_stock ?? (item.product?.available_quantity ? item.product.available_quantity > 0 : true),
         sku: item.product?.sku
       }));
 
@@ -105,22 +107,14 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const existingItem = cartItems.find(item => item.product_id === product.product_id);
 
       if (existingItem) {
-        // Update quantity
+        // Update quantity (server validates exact stock)
         const newQuantity = existingItem.quantity + quantity;
-        if (newQuantity > product.stock) {
-          notificationService.warning(
-            'Stock insuffisant',
-            `Seulement ${product.stock} unités disponibles`
-          );
-          return;
-        }
         await updateQuantity(existingItem.id, newQuantity);
       } else {
-        // Add new item
-        if (quantity > product.stock) {
+        if (product.in_stock === false) {
           notificationService.warning(
             'Stock insuffisant',
-            `Seulement ${product.stock} unités disponibles`
+            'Ce produit est actuellement en rupture de stock'
           );
           return;
         }

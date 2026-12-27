@@ -157,8 +157,8 @@ export default function CartPage() {
                               {item.category}
                             </p>
                             <div className="flex items-center gap-2 text-sm text-stone-500">
-                              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                              En stock ({item.stock} disponibles)
+                              <div className={`w-2 h-2 rounded-full ${item.in_stock === false ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                              {item.in_stock === false ? 'Rupture de stock' : 'En stock'}
                             </div>
                           </div>
 
@@ -190,7 +190,7 @@ export default function CartPage() {
 
                               <button
                                 onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                                disabled={item.quantity >= item.stock}
+                                disabled={item.in_stock === false}
                                 className="w-8 h-8 flex items-center justify-center rounded-md text-stone-600 hover:bg-white hover:text-stone-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                               >
                                 <Plus className="w-4 h-4" />

@@ -47,7 +47,7 @@ const ProductCard = ({
         name,
         category,
         image,
-        stock: stockQuantity || 0,
+        in_stock: stock !== "Rupture de stock",
         sku: '',
       };
 
@@ -179,11 +179,6 @@ const ProductCard = ({
                   "bg-red-500"
                 }`}></span>
               {stock}
-              {stockQuantity !== undefined && stockQuantity !== null && (
-                <span className="text-xs opacity-75 ml-1">
-                  ({stockQuantity})
-                </span>
-              )}
             </span>
           </div>
         </div>
