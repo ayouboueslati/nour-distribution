@@ -165,6 +165,9 @@ export default function DevisPage() {
           <h1 className="text-3xl font-light text-stone-800">Gestion des Devis</h1>
           <p className="text-stone-600 mt-1">Créez et gérez vos devis pour vos clients B2B et B2C</p>
         </div>
+        <Link href="/admin/sales/devis/new">
+          <Button variant="primary">+ Nouveau devis</Button>
+        </Link>
       </div>
 
       {/* Stats */}

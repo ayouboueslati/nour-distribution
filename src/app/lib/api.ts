@@ -1125,6 +1125,24 @@ class ApiService {
     return this.request(`/documents/devis/${devisId}`);
   }
 
+  async createDevis(devisData: any) {
+    try {
+      const result = await this.request('/documents/devis', {
+        method: 'POST',
+        body: JSON.stringify(devisData),
+      });
+
+      notificationService.success(
+        'Devis créé',
+        'Le devis a été créé avec succès'
+      );
+
+      return result;
+    } catch (error) {
+      throw error;
+    }
+  }
+
   async createDevisFromOrder(orderData: any) {
     try {
       const result = await this.request('/documents/devis/from-order', {
