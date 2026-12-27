@@ -3,7 +3,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Input, Card, Select, Textarea} from '../../../../components/ui';
+import { Button, Input, Card, Select, Textarea } from '../../../../components/ui';
+import { apiService } from '../../../../app/lib/api';
 
 export default function NewClientPage() {
   const router = useRouter();
@@ -33,41 +34,78 @@ export default function NewClientPage() {
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const handleB2cSubmit = (e: React.FormEvent) => {
+  const handleB2cSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+    setSubmitError(null);
+
     const newErrors: Record<string, string> = {};
     if (!b2cData.nom.trim()) newErrors.nom = 'Le nom est obligatoire';
     if (!b2cData.prenom.trim()) newErrors.prenom = 'Le prénom est obligatoire';
     if (!b2cData.telephone.trim()) newErrors.telephone = 'Le téléphone est obligatoire';
     if (!b2cData.adresse.trim()) newErrors.adresse = 'L\'adresse est obligatoire';
-    
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
 
-    console.log('Creating B2C client:', b2cData);
-    router.push('/admin/clients');
+    try {
+      setSubmitting(true);
+      await apiService.createClient({
+        type: 'b2c',
+        first_name: b2cData.prenom.trim(),
+        last_name: b2cData.nom.trim(),
+        phone: b2cData.telephone.trim(),
+        email: b2cData.email.trim() || undefined,
+        address: b2cData.adresse.trim(),
+        preferred_contact_method: b2cData.contactPreference,
+        notes: b2cData.remarques.trim() || undefined,
+      });
+      router.push('/admin/clients');
+    } catch (err: any) {
+      setSubmitError(err?.message || 'Erreur lors de la création du client.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleB2bSubmit = (e: React.FormEvent) => {
+  const handleB2bSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+    setSubmitError(null);
+
     const newErrors: Record<string, string> = {};
     if (!b2bData.entreprise.trim()) newErrors.entreprise = 'La raison sociale est obligatoire';
     if (!b2bData.matricule.trim()) newErrors.matricule = 'Le matricule fiscal est obligatoire';
     if (!b2bData.telephone.trim()) newErrors.telephone = 'Le téléphone est obligatoire';
     if (!b2bData.adresse.trim()) newErrors.adresse = 'L\'adresse est obligatoire';
-    
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
 
-    console.log('Creating B2B client:', b2bData);
-    router.push('/admin/clients');
+    try {
+      setSubmitting(true);
+      await apiService.createClient({
+        type: 'b2b',
+        company_name: b2bData.entreprise.trim(),
+        fiscal_id: b2bData.matricule.trim(),
+        contact_name: b2bData.contact.trim() || undefined,
+        phone: b2bData.telephone.trim(),
+        email: b2bData.email.trim() || undefined,
+        address: b2bData.adresse.trim(),
+        payment_method: b2bData.modePaiement,
+        notes: b2bData.commentaire.trim() || undefined,
+      });
+      router.push('/admin/clients');
+    } catch (err: any) {
+      setSubmitError(err?.message || 'Erreur lors de la création du client.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const updateB2cField = (field: string, value: string) => {
@@ -92,6 +130,13 @@ export default function NewClientPage() {
           ← Retour
         </Button>
       </div>
+
+      {/* Error Banner */}
+      {submitError && (
+        <div className="mb-6 p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+          {submitError}
+        </div>
+      )}
 
       {/* Client Type Selection */}
       <Card className="mb-6">
@@ -207,11 +252,12 @@ export default function NewClientPage() {
               type="button" 
               variant="secondary" 
               onClick={() => router.back()}
+              disabled={submitting}
             >
               Annuler
             </Button>
-            <Button type="submit" variant="primary">
-              Créer le Client
+            <Button type="submit" variant="primary" disabled={submitting}>
+              {submitting ? 'Création en cours...' : 'Créer le Client'}
             </Button>
           </div>
         </form>
@@ -316,11 +362,12 @@ export default function NewClientPage() {
               type="button" 
               variant="secondary" 
               onClick={() => router.back()}
+              disabled={submitting}
             >
               Annuler
             </Button>
-            <Button type="submit" variant="primary">
-              Créer le Client
+            <Button type="submit" variant="primary" disabled={submitting}>
+              {submitting ? 'Création en cours...' : 'Créer le Client'}
             </Button>
           </div>
         </form>

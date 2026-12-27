@@ -1290,7 +1290,7 @@ class ApiService {
 
   async createClient(clientData: any) {
     try {
-      const result = await this.request('/clients', {
+      const result = await this.request('/clients/', {
         method: 'POST',
         body: JSON.stringify(clientData),
       });
