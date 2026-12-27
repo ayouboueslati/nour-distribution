@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ShoppingCart, Trash2, Plus, Minus, ArrowLeft, Shield, Truck, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useCart } from '../../context/CartContext';
+import { getProductImageUrl } from '../../lib/api';
 import { Modal } from '../../components/ui/Modal';
 import CheckoutForm from '../../components/features/CheckoutForm';
 
@@ -116,7 +117,7 @@ export default function CartPage() {
                       <div className="shrink-0">
                         <div className="w-24 h-24 bg-stone-100 rounded-lg overflow-hidden">
                           <img
-                            src={item.image}
+                            src={getProductImageUrl(item.image)}
                             alt={item.name}
                             className="w-full h-full object-cover"
                           />

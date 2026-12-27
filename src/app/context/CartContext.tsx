@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { apiService } from '../lib/api';
+import { apiService, getProductImageUrl } from '../lib/api';
 import { notificationService } from '../lib/notifications';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -72,7 +72,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         name: item.product?.name || 'Produit',
         category: item.product?.category?.name || 'Catégorie',
         quantity: item.quantity,
-        image: item.product?.main_image || '/placeholder-product.jpg',
+        image: getProductImageUrl(item.product?.main_image),
         stock: item.product?.available_quantity || 0,
         sku: item.product?.sku
       }));

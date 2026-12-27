@@ -3,10 +3,14 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/a
 export const STATIC_BASE_URL = process.env.NEXT_PUBLIC_STATIC_URL || 'http://localhost:8000/static/';
 
 export function getProductImageUrl(imagePath?: string | null): string {
-  if (!imagePath) return '/images/products/placeholder.jpg';
+  if (!imagePath || imagePath === '/placeholder-product.jpg') {
+    return '/images/products/placeholder.jpg';
+  }
   if (imagePath.startsWith('http')) return imagePath;
   if (imagePath.startsWith('/images/')) return imagePath; // Local assets
-  return `${STATIC_BASE_URL}${imagePath}`;
+  const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
+  const baseUrl = STATIC_BASE_URL.endsWith('/') ? STATIC_BASE_URL : `${STATIC_BASE_URL}/`;
+  return `${baseUrl}${cleanPath}`;
 }
 
 import { notificationService } from "./notifications";
