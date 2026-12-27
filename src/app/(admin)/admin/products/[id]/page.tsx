@@ -146,9 +146,6 @@ export default function ProductDetailPage() {
                 <div className="md:col-span-2">
                   <InfoField label="Description" value={product.description} />
                 </div>
-                <div className="md:col-span-2">
-                  <InfoField label="Description courte" value={product.short_description} />
-                </div>
               </div>
             </div>
           </Card>

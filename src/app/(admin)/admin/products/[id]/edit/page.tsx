@@ -40,7 +40,6 @@ export default function EditProductPage() {
     // Basic Information
     name: '',
     description: '',
-    short_description: '',
     sku: '',
     barcode: '',
 
@@ -111,7 +110,6 @@ export default function EditProductPage() {
         setFormData({
           name: productData.name || '',
           description: productData.description || '',
-          short_description: productData.short_description || '',
           sku: productData.sku || '',
           barcode: productData.barcode || '',
           category_id: productData.category_id || productData.category?.id || '',
@@ -178,7 +176,6 @@ export default function EditProductPage() {
         // Basic Information
         name: formData.name.trim(),
         description: formData.description.trim() || null,
-        short_description: formData.short_description.trim() || null,
         sku: formData.sku.trim(),
         barcode: formData.barcode.trim() || null,
 
@@ -352,14 +349,6 @@ export default function EditProductPage() {
                     onChange={(e) => handleChange('description', e.target.value)}
                     placeholder="Description détaillée du produit..."
                     rows={3}
-                  />
-
-                  <Textarea
-                    label="Description courte"
-                    value={formData.short_description}
-                    onChange={(e) => handleChange('short_description', e.target.value)}
-                    placeholder="Description courte pour les cartes produit..."
-                    rows={2}
                   />
 
                   <Select

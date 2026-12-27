@@ -29,7 +29,6 @@ export default function NewProductPage() {
     // Basic Information
     name: '',
     description: '',
-    short_description: '',
     sku: '',
     barcode: '',
 
@@ -147,7 +146,6 @@ export default function NewProductPage() {
         // Basic Information
         name: formData.name.trim(),
         description: formData.description.trim() || null,
-        short_description: formData.short_description.trim() || null,
         sku: formData.sku.trim(),
         barcode: formData.barcode.trim() || null,
 
@@ -276,14 +274,6 @@ export default function NewProductPage() {
                     onChange={(e) => handleChange('description', e.target.value)}
                     placeholder="Description détaillée du produit..."
                     rows={3}
-                  />
-
-                  <Textarea
-                    label="Description courte"
-                    value={formData.short_description}
-                    onChange={(e) => handleChange('short_description', e.target.value)}
-                    placeholder="Description courte pour les cartes produit..."
-                    rows={2}
                   />
 
                   <Select

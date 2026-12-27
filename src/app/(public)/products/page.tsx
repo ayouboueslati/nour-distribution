@@ -394,7 +394,7 @@ function ProductsPageContent() {
                                             category={product.category?.name || 'Non catégorisé'}
                                             stock={getStockStatus((product as any).in_stock ?? (product.available_quantity > 0), product.needs_restock)}
                                             image={getProductImageUrl(product.main_image)}
-                                            description={product.short_description || product.description || ''}
+                                            description={product.description ? (product.description.length > 100 ? `${product.description.slice(0, 97)}...` : product.description) : ''}
                                             onViewDetails={() => handleViewDetails(product.id)}
                                             buttonType="cart"
                                         />
