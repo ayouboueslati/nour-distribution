@@ -12,6 +12,43 @@ export function getProductImageUrl(imagePath?: string | null): string {
 import { notificationService } from "./notifications";
 
 class ApiService {
+  private refreshPromise: Promise<string | null> | null = null;
+
+  private async refreshAccessToken(): Promise<string | null> {
+    if (this.refreshPromise) {
+      return this.refreshPromise;
+    }
+
+    this.refreshPromise = (async () => {
+      const refreshToken = localStorage.getItem('refresh_token');
+      if (!refreshToken) return null;
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: refreshToken }),
+        });
+
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data?.access_token) return null;
+
+        localStorage.setItem('access_token', data.access_token);
+        if (data.refresh_token) {
+          localStorage.setItem('refresh_token', data.refresh_token);
+        }
+        return data.access_token as string;
+      } catch {
+        return null;
+      } finally {
+        this.refreshPromise = null;
+      }
+    })();
+
+    return this.refreshPromise;
+  }
+
   private async request(endpoint: string, options: RequestInit & { skipGlobalErrorHandler?: boolean } = {}) {
     // Client-side check
     if (typeof window === 'undefined') {
@@ -38,13 +75,28 @@ class ApiService {
 
     try {
       console.log(`🌐 API Call: ${endpoint}`);
-      const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+      let response = await fetch(`${API_BASE_URL}${endpoint}`, config);
 
       console.log(`📡 Response Status: ${response.status}`);
+
+      if (response.status === 401 && !endpoint.startsWith('/auth/login') && !endpoint.startsWith('/auth/refresh')) {
+        const newToken = await this.refreshAccessToken();
+        if (newToken) {
+          const retryHeaders: Record<string, string> = {
+            ...headers,
+            Authorization: `Bearer ${newToken}`,
+          };
+          response = await fetch(`${API_BASE_URL}${endpoint}`, {
+            ...config,
+            headers: retryHeaders,
+          });
+        }
+      }
 
       if (response.status === 401) {
         // Token expired or invalid
         localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
 
         if (!options.skipGlobalErrorHandler) {
           notificationService.warning(

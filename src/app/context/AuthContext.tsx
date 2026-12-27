@@ -61,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('💥 Auth check failed:', error);
       localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
     } finally {
       console.log('🏁 Auth check completed');
       setIsLoading(false);
@@ -75,6 +76,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await apiService.login(email, password);
       console.log('✅ Login successful, token received');
       localStorage.setItem('access_token', data.access_token);
+      if (data.refresh_token) {
+        localStorage.setItem('refresh_token', data.refresh_token);
+      }
 
       // Get user data
       const userData = await apiService.getCurrentUser();
@@ -110,6 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     console.log('🚪 Logging out user');
     localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
     setUser(null);
 
     // Show notification

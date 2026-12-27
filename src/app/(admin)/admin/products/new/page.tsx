@@ -77,6 +77,28 @@ export default function NewProductPage() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Restore draft form data if saved before a session redirect
+  useEffect(() => {
+    try {
+      const savedDraft = sessionStorage.getItem('draft_new_product');
+      if (savedDraft) {
+        const parsed = JSON.parse(savedDraft);
+        setFormData(prev => ({ ...prev, ...parsed }));
+      }
+    } catch {
+      // Ignore invalid draft JSON
+    }
+  }, []);
+
+  // Persist draft form data
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('draft_new_product', JSON.stringify(formData));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [formData]);
+
   // Fetch categories and suppliers
   useEffect(() => {
     const fetchData = async () => {
@@ -189,7 +211,12 @@ export default function NewProductPage() {
         }
       }
 
-      // Redirect to products list
+      // Clear draft & redirect to products list
+      try {
+        sessionStorage.removeItem('draft_new_product');
+      } catch {
+        // Ignore
+      }
       router.push('/admin/products');
     } catch (error: any) {
       console.error('Error creating product:', error);
