@@ -193,14 +193,14 @@ export default function ClientsPage() {
         <QuickActionCard
           title="📋 Devis en Attente"
           description="Traiter les devis non assignés"
-          count={3}
+          count={pendingDevis}
           color="bg-amber-500"
           href="/admin/sales/devis?filter=pending"
         />
         <QuickActionCard
           title="📞 Clients à Relancer"
           description="Relancer les devis non confirmés"
-          count={5}
+          count={0}
           color="bg-blue-500"
           href="/admin/clients?filter=followup"
         />

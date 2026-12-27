@@ -48,14 +48,16 @@ export const StockCharts = ({ categoryData, trendsData, loading }: StockChartsPr
         value: d.total_stock_value
     }));
 
-    // Create mock trend data if not provided (since API returns aggregated totals usually)
-    // In a real scenario, the API should return time-series data for the line chart
-    const trendChartData = [
-        { name: 'Semaine 1', in: 45, out: 30 },
-        { name: 'Semaine 2', in: 55, out: 40 },
-        { name: 'Semaine 3', in: 40, out: 50 },
-        { name: 'Semaine 4', in: 60, out: 45 },
-    ];
+    // Build chart data from real trendsData prop (no hardcoded mock data)
+    const trendChartData = trendsData
+        ? [
+            {
+                name: '30 derniers jours',
+                in: trendsData.stock_in?.total_quantity ?? trendsData.stock_in?.count ?? 0,
+                out: trendsData.stock_out?.total_quantity ?? trendsData.stock_out?.count ?? 0,
+            },
+        ]
+        : [];
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -110,16 +112,22 @@ export const StockCharts = ({ categoryData, trendsData, loading }: StockChartsPr
                     </div>
                 )}
                 <div className="h-48">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={trendChartData}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                            <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
-                            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
-                            <RechartsTooltip />
-                            <Area type="monotone" dataKey="in" stackId="1" stroke="#10b981" fill="#10b981" fillOpacity={0.2} name="Entrées" />
-                            <Area type="monotone" dataKey="out" stackId="1" stroke="#ef4444" fill="#ef4444" fillOpacity={0.2} name="Sorties" />
-                        </AreaChart>
-                    </ResponsiveContainer>
+                    {trendChartData.length === 0 ? (
+                        <div className="h-full flex items-center justify-center text-sm text-stone-500">
+                            Aucune donnée de mouvement disponible
+                        </div>
+                    ) : (
+                        <ResponsiveContainer width="100%" height="100%">
+                            <AreaChart data={trendChartData}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
+                                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12 }} />
+                                <RechartsTooltip />
+                                <Area type="monotone" dataKey="in" stackId="1" stroke="#10b981" fill="#10b981" fillOpacity={0.2} name="Entrées" />
+                                <Area type="monotone" dataKey="out" stackId="1" stroke="#ef4444" fill="#ef4444" fillOpacity={0.2} name="Sorties" />
+                            </AreaChart>
+                        </ResponsiveContainer>
+                    )}
                 </div>
             </Card>
         </div>
