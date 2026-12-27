@@ -1,10 +1,26 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Clock, Send, MessageSquare, CheckCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Mail, Phone, MapPin, Clock, Send, CheckCircle } from 'lucide-react';
 import { Button, Card, Input, Textarea } from '../../components/ui';
+import { apiService } from '../../lib/api';
+
+interface ContactInfo {
+    phone: string;
+    phone_hours?: string;
+    email: string;
+    email_note?: string;
+    address_line1: string;
+    address_line2?: string;
+    weekday_hours?: string;
+    saturday_hours?: string;
+    sunday_hours?: string;
+    maps_url?: string;
+}
 
 export default function ContactPage() {
+    const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null);
+    const [loadingInfo, setLoadingInfo] = useState(true);
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -13,26 +29,49 @@ export default function ContactPage() {
     });
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        const loadSettings = async () => {
+            try {
+                const data = await apiService.getContactSettings();
+                setContactInfo(data);
+            } catch (err) {
+                console.error('Error loading contact settings:', err);
+            } finally {
+                setLoadingInfo(false);
+            }
+        };
+        loadSettings();
+    }, []);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+        if (error) setError(null);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
+        setError(null);
 
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 1500));
-
-        setLoading(false);
-        setSuccess(true);
-        setFormData({ name: '', email: '', subject: '', message: '' });
-
-        // Reset success message after 5 seconds
-        setTimeout(() => setSuccess(false), 5000);
+        try {
+            await apiService.sendContactMessage(formData);
+            setSuccess(true);
+            setFormData({ name: '', email: '', subject: '', message: '' });
+        } catch (err: any) {
+            setError(err?.message || "Impossible d'envoyer votre message. Veuillez réessayer.");
+        } finally {
+            setLoading(false);
+        }
     };
+
+    const fullAddress = contactInfo
+        ? [contactInfo.address_line1, contactInfo.address_line2].filter(Boolean).join(', ')
+        : '';
+    const mapsHref = contactInfo?.maps_url
+        || (fullAddress ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}` : '#');
 
     return (
         <div className="min-h-screen bg-stone-50">
@@ -72,8 +111,10 @@ export default function ContactPage() {
                                             </div>
                                             <div>
                                                 <p className="text-sm font-medium text-stone-500 mb-1">Téléphone</p>
-                                                <p className="text-stone-900 font-semibold">+33 1 23 45 67 89</p>
-                                                <p className="text-sm text-stone-500">Lun-Ven, 9h-18h</p>
+                                                <p className="text-stone-900 font-semibold">{loadingInfo ? 'Chargement...' : (contactInfo?.phone || '-')}</p>
+                                                {contactInfo?.phone_hours && (
+                                                    <p className="text-sm text-stone-500">{contactInfo.phone_hours}</p>
+                                                )}
                                             </div>
                                         </div>
 
@@ -83,8 +124,10 @@ export default function ContactPage() {
                                             </div>
                                             <div>
                                                 <p className="text-sm font-medium text-stone-500 mb-1">Email</p>
-                                                <p className="text-stone-900 font-semibold">contact@nourdistribution.com</p>
-                                                <p className="text-sm text-stone-500">Réponse sous 24h</p>
+                                                <p className="text-stone-900 font-semibold break-all">{loadingInfo ? 'Chargement...' : (contactInfo?.email || '-')}</p>
+                                                {contactInfo?.email_note && (
+                                                    <p className="text-sm text-stone-500">{contactInfo.email_note}</p>
+                                                )}
                                             </div>
                                         </div>
 
@@ -94,8 +137,10 @@ export default function ContactPage() {
                                             </div>
                                             <div>
                                                 <p className="text-sm font-medium text-stone-500 mb-1">Siège Social</p>
-                                                <p className="text-stone-900 font-semibold">123 Avenue des Champs-Élysées</p>
-                                                <p className="text-stone-900">75008 Paris, France</p>
+                                                <p className="text-stone-900 font-semibold">{loadingInfo ? 'Chargement...' : (contactInfo?.address_line1 || '-')}</p>
+                                                {contactInfo?.address_line2 && (
+                                                    <p className="text-stone-900">{contactInfo.address_line2}</p>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
@@ -104,20 +149,20 @@ export default function ContactPage() {
                                 <div className="pt-6 border-t border-stone-100">
                                     <h4 className="text-sm font-bold text-stone-900 mb-4 flex items-center gap-2">
                                         <Clock className="w-4 h-4 text-amber-500" />
-                                        Horaires d'ouverture
+                                        Horaires d&apos;ouverture
                                     </h4>
                                     <ul className="space-y-2 text-sm text-stone-600">
                                         <li className="flex justify-between">
                                             <span>Lundi - Vendredi</span>
-                                            <span className="font-medium text-stone-900">09:00 - 18:00</span>
+                                            <span className="font-medium text-stone-900">{contactInfo?.weekday_hours || '-'}</span>
                                         </li>
                                         <li className="flex justify-between">
                                             <span>Samedi</span>
-                                            <span className="font-medium text-stone-900">10:00 - 15:00</span>
+                                            <span className="font-medium text-stone-900">{contactInfo?.saturday_hours || '-'}</span>
                                         </li>
                                         <li className="flex justify-between">
                                             <span className="text-red-500">Dimanche</span>
-                                            <span className="text-red-500 font-medium">Fermé</span>
+                                            <span className="text-red-500 font-medium">{contactInfo?.sunday_hours || 'Fermé'}</span>
                                         </li>
                                     </ul>
                                 </div>
@@ -154,6 +199,11 @@ export default function ContactPage() {
                                     </div>
                                 ) : (
                                     <form onSubmit={handleSubmit} className="space-y-6">
+                                        {error && (
+                                            <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                                                {error}
+                                            </div>
+                                        )}
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <Input
                                                 label="Nom complet"
@@ -234,10 +284,15 @@ export default function ContactPage() {
                         <div className="relative z-10 bg-white/90 backdrop-blur px-6 py-4 rounded-xl shadow-lg text-center transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
                             <MapPin className="w-8 h-8 text-amber-600 mx-auto mb-2" />
                             <p className="font-bold text-stone-900">Nous trouver</p>
-                            <p className="text-sm text-stone-600">123 Avenue des Champs-Élysées, Paris</p>
-                            <Button variant="ghost" size="sm" className="mt-2 text-amber-600 hover:text-amber-700">
+                            <p className="text-sm text-stone-600">{fullAddress || 'Tunisie'}</p>
+                            <a
+                                href={mapsHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-block mt-2 text-sm font-medium text-amber-600 hover:text-amber-700"
+                            >
                                 Voir sur Google Maps
-                            </Button>
+                            </a>
                         </div>
                     </Card>
                 </section>

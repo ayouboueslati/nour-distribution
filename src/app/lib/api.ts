@@ -1578,6 +1578,30 @@ class ApiService {
     window.open(url, '_blank');
   }
 
+  // ============ CONTACT SETTINGS & FORM ============
+  async getContactSettings() {
+    return this.request('/contact/settings');
+  }
+
+  async updateContactSettings(data: any) {
+    const result = await this.request('/contact/settings', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+    notificationService.success(
+      'Coordonnées mises à jour',
+      'La page Contact affiche désormais les nouvelles informations'
+    );
+    return result;
+  }
+
+  async sendContactMessage(data: { name: string; email: string; subject: string; message: string }) {
+    return this.request('/contact/message', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
 }
 
 export const apiService = new ApiService();

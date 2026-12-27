@@ -5,7 +5,8 @@ import { Card } from '../../../components/ui/index';
 import { useAuth } from '../../../context/AuthContext';
 import { PermissionMatrix } from '../../../components/permission/PermissionMatrix';
 import { useRolePermissions } from '../../../hooks/useRolePermissions';
-import { Shield, Settings, User, Bell, Lock } from 'lucide-react';
+import { Shield, Settings, User, Bell, Lock, MapPin } from 'lucide-react';
+import { apiService } from '../../../lib/api';
 
 export default function SettingsPage() {
   const { user } = useAuth();
@@ -13,6 +14,65 @@ export default function SettingsPage() {
   
   const [activeTab, setActiveTab] = useState('profile');
   const isSuperAdmin = user?.role === 'super_admin';
+  const canEditContact = ['super_admin', 'admin', 'manager'].includes(user?.role || '');
+
+  const [contactForm, setContactForm] = useState({
+    phone: '',
+    phone_hours: '',
+    email: '',
+    email_note: '',
+    address_line1: '',
+    address_line2: '',
+    weekday_hours: '',
+    saturday_hours: '',
+    sunday_hours: '',
+    maps_url: '',
+  });
+  const [contactLoading, setContactLoading] = useState(false);
+  const [contactSaving, setContactSaving] = useState(false);
+  const [contactError, setContactError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (activeTab === 'contact' && canEditContact) {
+      const fetchContact = async () => {
+        try {
+          setContactLoading(true);
+          setContactError(null);
+          const data = await apiService.getContactSettings();
+          setContactForm({
+            phone: data.phone || '',
+            phone_hours: data.phone_hours || '',
+            email: data.email || '',
+            email_note: data.email_note || '',
+            address_line1: data.address_line1 || '',
+            address_line2: data.address_line2 || '',
+            weekday_hours: data.weekday_hours || '',
+            saturday_hours: data.saturday_hours || '',
+            sunday_hours: data.sunday_hours || '',
+            maps_url: data.maps_url || '',
+          });
+        } catch (err: any) {
+          setContactError(err?.message || 'Impossible de charger les coordonnées.');
+        } finally {
+          setContactLoading(false);
+        }
+      };
+      fetchContact();
+    }
+  }, [activeTab, canEditContact]);
+
+  const handleSaveContact = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setContactSaving(true);
+      setContactError(null);
+      await apiService.updateContactSettings(contactForm);
+    } catch (err: any) {
+      setContactError(err?.message || 'Erreur lors de la sauvegarde.');
+    } finally {
+      setContactSaving(false);
+    }
+  };
 
   return (
     <div className="p-6 space-y-6">
@@ -61,6 +121,20 @@ export default function SettingsPage() {
             Préférences
           </button>
           
+          {canEditContact && (
+            <button
+              onClick={() => setActiveTab('contact')}
+              className={`px-4 py-2 rounded-t-lg font-medium transition-all duration-200 flex items-center gap-2 ${
+                activeTab === 'contact'
+                  ? 'bg-white border-t border-x border-stone-200 text-amber-600'
+                  : 'text-stone-600 hover:text-stone-800 hover:bg-stone-50'
+              }`}
+            >
+              <MapPin className="w-4 h-4" />
+              Contact
+            </button>
+          )}
+
           {isSuperAdmin && (
             <button
               onClick={() => setActiveTab('permissions')}
@@ -278,6 +352,133 @@ export default function SettingsPage() {
               </div>
             </Card>
           </div>
+        )}
+
+        {activeTab === 'contact' && canEditContact && (
+          <Card className="p-6">
+            <h2 className="text-xl font-semibold text-stone-800 mb-4 flex items-center gap-2">
+              <MapPin className="w-5 h-5" />
+              Coordonnées publiques (Page Contact)
+            </h2>
+            {contactError && (
+              <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                {contactError}
+              </div>
+            )}
+            {contactLoading ? (
+              <p className="text-sm text-stone-500">Chargement des coordonnées...</p>
+            ) : (
+              <form onSubmit={handleSaveContact} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-stone-700 mb-1">Téléphone *</label>
+                    <input
+                      type="text"
+                      required
+                      value={contactForm.phone}
+                      onChange={(e) => setContactForm(prev => ({ ...prev, phone: e.target.value }))}
+                      className="w-full px-4 py-2.5 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-stone-700 mb-1">Disponibilité téléphone</label>
+                    <input
+                      type="text"
+                      value={contactForm.phone_hours}
+                      onChange={(e) => setContactForm(prev => ({ ...prev, phone_hours: e.target.value }))}
+                      placeholder="Ex: Lun-Ven, 9h-18h"
+                      className="w-full px-4 py-2.5 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-stone-700 mb-1">Email *</label>
+                    <input
+                      type="email"
+                      required
+                      value={contactForm.email}
+                      onChange={(e) => setContactForm(prev => ({ ...prev, email: e.target.value }))}
+                      className="w-full px-4 py-2.5 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-stone-700 mb-1">Note email</label>
+                    <input
+                      type="text"
+                      value={contactForm.email_note}
+                      onChange={(e) => setContactForm(prev => ({ ...prev, email_note: e.target.value }))}
+                      placeholder="Ex: Réponse sous 24h"
+                      className="w-full px-4 py-2.5 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-stone-700 mb-1">Adresse (ligne 1) *</label>
+                    <input
+                      type="text"
+                      required
+                      value={contactForm.address_line1}
+                      onChange={(e) => setContactForm(prev => ({ ...prev, address_line1: e.target.value }))}
+                      className="w-full px-4 py-2.5 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-stone-700 mb-1">Adresse (ligne 2 / Ville)</label>
+                    <input
+                      type="text"
+                      value={contactForm.address_line2}
+                      onChange={(e) => setContactForm(prev => ({ ...prev, address_line2: e.target.value }))}
+                      className="w-full px-4 py-2.5 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-stone-700 mb-1">Horaires Lundi - Vendredi</label>
+                    <input
+                      type="text"
+                      value={contactForm.weekday_hours}
+                      onChange={(e) => setContactForm(prev => ({ ...prev, weekday_hours: e.target.value }))}
+                      className="w-full px-4 py-2.5 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-stone-700 mb-1">Horaires Samedi</label>
+                    <input
+                      type="text"
+                      value={contactForm.saturday_hours}
+                      onChange={(e) => setContactForm(prev => ({ ...prev, saturday_hours: e.target.value }))}
+                      className="w-full px-4 py-2.5 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-stone-700 mb-1">Horaires Dimanche</label>
+                    <input
+                      type="text"
+                      value={contactForm.sunday_hours}
+                      onChange={(e) => setContactForm(prev => ({ ...prev, sunday_hours: e.target.value }))}
+                      className="w-full px-4 py-2.5 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-stone-700 mb-1">Lien Google Maps</label>
+                    <input
+                      type="url"
+                      value={contactForm.maps_url}
+                      onChange={(e) => setContactForm(prev => ({ ...prev, maps_url: e.target.value }))}
+                      placeholder="https://maps.google.com/..."
+                      className="w-full px-4 py-2.5 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    />
+                  </div>
+                </div>
+                <div className="pt-4 flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={contactSaving}
+                    className="px-6 py-2.5 bg-amber-600 text-white rounded-xl font-medium hover:bg-amber-700 disabled:opacity-50 transition-colors"
+                  >
+                    {contactSaving ? 'Enregistrement...' : 'Enregistrer les coordonnées'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </Card>
         )}
 
         {activeTab === 'system' && !isSuperAdmin && (
