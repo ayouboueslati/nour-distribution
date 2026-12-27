@@ -7,6 +7,8 @@ import { useAuth } from '../../context/AuthContext';
 import {
   LogOut,
   User,
+  Mail,
+  Circle,
   Settings,
   LayoutDashboard,
   Users,

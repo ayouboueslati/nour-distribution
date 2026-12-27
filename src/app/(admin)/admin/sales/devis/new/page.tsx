@@ -8,7 +8,7 @@ import { Button } from '../../../../../components/ui/Button';
 import { Input } from '../../../../../components/ui/Input';
 import { Select } from '../../../../../components/ui/Select';
 import { Textarea } from '../../../../../components/ui/Textarea';
-import { ProductSearch } from '../../../../../components/features/ProductSearch';
+import ProductSearch from '../../../../../components/features/ProductSearch';
 import { apiService } from '../../../../../lib/api';
 
 interface DevisLine {
@@ -222,7 +222,7 @@ export default function NewDevisPage() {
         <Card>
           <div className="p-6 space-y-4">
             <h2 className="text-lg font-semibold text-stone-800">Produits</h2>
-            <ProductSearch onSelectProduct={handleSelectProduct} />
+            <ProductSearch onSelect={handleSelectProduct} />
 
             {lines.length === 0 ? (
               <p className="text-sm text-stone-500 py-4 text-center">
@@ -371,3 +371,4 @@ export default function NewDevisPage() {
     </div>
   );
 }
+

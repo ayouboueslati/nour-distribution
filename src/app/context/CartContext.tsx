@@ -158,7 +158,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setCartItems(prev =>
         prev.map(item =>
           item.id === itemId
-            ? { ...item, quantity: Math.min(quantity, item.stock) }
+            ? { ...item, quantity: item.stock !== undefined ? Math.min(quantity, item.stock) : quantity }
             : item
         )
       );

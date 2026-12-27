@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button, Input, Card, Select, Textarea } from '../../../../components/ui';
-import { apiService } from '../../../../app/lib/api';
+import { apiService } from '../../../../lib/api';
 
 export default function NewClientPage() {
   const router = useRouter();

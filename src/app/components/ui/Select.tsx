@@ -15,6 +15,7 @@ interface SelectProps {
   onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
   placeholder?: string;
   required?: boolean;
+  disabled?: boolean;
   error?: string;
   className?: string;
 }
@@ -27,6 +28,7 @@ export const Select: React.FC<SelectProps> = ({
   onChange,
   placeholder = 'Sélectionner',
   required = false,
+  disabled = false,
   error,
   className = ''
 }) => {
@@ -43,9 +45,10 @@ export const Select: React.FC<SelectProps> = ({
         value={value}
         onChange={onChange}
         required={required}
+        disabled={disabled}
         className={`w-full px-4 py-2.5 bg-white border rounded-lg text-sm transition-colors appearance-none
           ${error ? 'border-red-500' : 'border-stone-300 focus:border-stone-500'}
-          focus:outline-none cursor-pointer`}
+          focus:outline-none cursor-pointer disabled:bg-stone-50 disabled:cursor-not-allowed`}
       >
         <option value="">{placeholder}</option>
         {options.map((option, index) => (
